@@ -15,21 +15,71 @@ export default function LoginPage() {
     const [buttonDisabled, setButtonDisabled] = React.useState(false);
     const [loading, setLoading] = React.useState(false);
 
+    // let TOKEN = '7|PK7BXfsrx8aDUcb2rPEWI2oi9Mrae6fFM1VeIDi57f786127'
+
     const onLogin = async (e) => {
         e.preventDefault(); // Prevent the form from submitting
         try {
             setLoading(true);
-            axios.post("/api/users/login", user);
-            console.log(user.email, user.password, user);
-            console.log("Login successful");
-            // Redirect to the profile page
-            router.push("/dashboard/profile");
+            // axios.post("/api/users/login", user);
+            // added code for testing api
+            attemptLogin(user)
         } catch (error) {
             console.log("Login Failed", error.message);
+
+            // added this code for debugging errors from the login api request
+            if (error.response) {
+                // Request made but the server responded with an error
+                console.log(error.response.data);
+                console.log(error.response.status);
+                console.log(error.response.headers);
+            } else if (error.request) {
+                // Request made but no response is received from the server.
+                console.log(error.request);
+            } else {
+                // Error occured while setting up the request
+                console.log('Error', error.message);
+            }
         } finally {
             setLoading(false);
         }
     };
+
+
+    // attempt login 
+
+    function attemptLogin(user) {
+        const headers = {
+            headers: {
+                'Content-Type': 'application/json',
+                // 'Authorization': `Bearer ${TOKEN}`
+            }
+        };
+        const apiURL = 'http://127.0.0.1:8000';
+
+        axios.get(apiURL + '/sanctum/csrf-cookie', headers)
+            .then(response => {
+                axios.post(apiURL + "/api/login", user, headers)
+                    .then(res => {
+                        console.log('credentials submitted', user,
+                            'lara api response', res.data.datalid.token + 'is a logedin member');
+
+                        if ($datalid = res.data.datalid) {
+                            router.push("/dashboard/profile");
+                            console.log(datalid.status);
+                        }
+                        
+                    }).catch(er => {
+                        console.log("Login Failed", error.message);
+                    })
+            }).catch(er => {
+                console.log("Login Failed", error.message);
+            })
+        console.log(user.email, user.password, user);
+        // console.log("Login successful");
+        // Redirect to the profile page
+        // router.push("/dashboard/profile");
+    }
 
     useEffect(() => {
         if (user.email.length > 0 && user.password.length > 0) {
